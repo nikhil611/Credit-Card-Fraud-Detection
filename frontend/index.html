@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FraudGuard AI — Credit Card Fraud Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ SIDEBAR ═══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-name">FraudGuard</div>
+      <div class="logo-sub">AI Detection System</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" data-page="analyzer" onclick="navigate('analyzer')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+      <span>Analyze Transaction</span>
+    </button>
+    <button class="nav-btn" data-page="performance" onclick="navigate('performance')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      <span>Model Performance</span>
+    </button>
+    <button class="nav-btn" data-page="insights" onclick="navigate('insights')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      <span>Data Insights</span>
+    </button>
+  </nav>
+
+  <div class="sidebar-status">
+    <div class="status-row">
+      <span class="status-dot" id="statusDot"></span>
+      <div>
+        <div class="status-label">Model Status</div>
+        <div class="status-val" id="statusVal">Checking…</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════ MAIN AREA ══ -->
+<main class="main-wrap">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="refreshData()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Refresh
+      </button>
+      <button class="btn btn-primary" onclick="runDemo()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Run Demo
+      </button>
+    </div>
+  </header>
+
+  <!-- ─────────────────── PAGE: DASHBOARD ─────────────────── -->
+  <div id="page-dashboard" class="page active">
+
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+        <div class="kpi-body">
+          <span class="kpi-label">Transactions Analyzed</span>
+          <span class="kpi-value" id="kpiTotal">0</span>
+          <span class="kpi-sub">This session</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div class="kpi-body">
+          <span class="kpi-label">Fraud Detected</span>
+          <span class="kpi-value red-text" id="kpiFraud">0</span>
+          <span class="kpi-sub">This session</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+        <div class="kpi-body">
+          <span class="kpi-label">Model Accuracy</span>
+          <span class="kpi-value green-text" id="kpiAccuracy">—</span>
+          <span class="kpi-sub">On test dataset</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <div class="kpi-body">
+          <span class="kpi-label">F1 Score</span>
+          <span class="kpi-value purple-text" id="kpiF1">—</span>
+          <span class="kpi-sub">Fraud class</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <!-- Transaction Feed -->
+      <div class="card feed-card">
+        <div class="card-hdr">
+          <div class="card-title"><span class="live-dot"></span> Live Transaction Feed</div>
+          <button class="btn btn-ghost btn-xs" onclick="clearSessionHistory()">Clear</button>
+        </div>
+        <div class="feed" id="txFeed">
+          <div class="feed-empty" id="feedEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <p>No transactions yet</p>
+            <button class="btn btn-primary btn-sm" onclick="runDemo()">Run Demo Analysis</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick gauge -->
+      <div class="card gauge-card">
+        <div class="card-hdr">
+          <div class="card-title">Last Result</div>
+        </div>
+        <div class="gauge-wrap">
+          <canvas id="dashGauge" width="200" height="200"></canvas>
+          <div class="gauge-center">
+            <span class="gauge-pct" id="dashGaugePct">—</span>
+            <span class="gauge-lbl">Fraud Risk</span>
+          </div>
+        </div>
+        <div id="dashResultBadge" class="result-badge-wrap"></div>
+        <div class="gauge-actions">
+          <button class="btn btn-primary full-w" onclick="runDemo()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Run Demo Transaction
+          </button>
+          <button class="btn btn-ghost full-w" onclick="navigate('analyzer')">Custom Analysis</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────── PAGE: ANALYZER ──────────────────── -->
+  <div id="page-analyzer" class="page">
+    <div class="analyzer-wrap">
+
+      <!-- Form side -->
+      <div class="card form-card">
+        <div class="card-hdr">
+          <div class="card-title">Transaction Input</div>
+          <div class="form-fills">
+            <button class="btn btn-ghost btn-xs" onclick="fillLegitimate()">Fill Legit</button>
+            <button class="btn btn-danger btn-xs" onclick="fillFraudulent()">Fill Fraud</button>
+          </div>
+        </div>
+
+        <form id="txForm" onsubmit="submitTransaction(event)">
+          <div class="form-section">
+            <div class="form-section-title">Transaction Details</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="flabel">Amount ($)</label>
+                <div class="input-pfx">
+                  <span class="pfx">$</span>
+                  <input type="number" id="fAmount" name="Amount" class="finput" placeholder="0.00" step="0.01" min="0" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="flabel">Time (seconds from epoch)</label>
+                <input type="number" id="fTime" name="Time" class="finput" placeholder="e.g. 406" step="1" min="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="collapsible-hdr" onclick="toggleVFeatures()">
+              <div class="form-section-title">PCA Features (V1–V28)</div>
+              <div class="collapse-toggle">
+                <span class="collapse-hint" id="collapseHint">Click to expand</span>
+                <svg id="collapseArrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+            <div id="vGrid" class="v-grid" style="display:none;"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg full-w" id="analyzeBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Analyze Transaction
+          </button>
+        </form>
+      </div>
+
+      <!-- Results side -->
+      <div class="results-side" id="resultsSide">
+        <div class="card results-placeholder" id="resPH">
+          <div class="ph-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" width="60" height="60"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <h3>Awaiting Analysis</h3>
+            <p>Fill in transaction data on the left or use the quick-fill buttons, then click Analyze Transaction.</p>
+          </div>
+        </div>
+
+        <div id="resContent" style="display:none; display:flex; flex-direction:column; gap:16px;">
+          <!-- Verdict -->
+          <div class="card verdict-card" id="verdictCard">
+            <div class="verdict-top">
+              <div class="verdict-icon-wrap" id="verdictIconWrap"></div>
+              <div>
+                <div class="verdict-label">Detection Result</div>
+                <div class="verdict-status" id="verdictStatus">—</div>
+              </div>
+            </div>
+            <div class="verdict-gauge-wrap">
+              <canvas id="resGauge" width="190" height="190"></canvas>
+              <div class="verdict-gauge-center">
+                <span id="resGaugePct">—</span>
+                <span>Fraud Prob.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Probability bars -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px;">Probability Breakdown</div>
+            <div class="prob-item">
+              <div class="prob-row"><span>Legitimate</span><span id="legitPct">—</span></div>
+              <div class="prob-track"><div class="prob-fill green-fill" id="legitFill"></div></div>
+            </div>
+            <div class="prob-item" style="margin-top:12px;">
+              <div class="prob-row"><span>Fraudulent</span><span id="fraudPct">—</span></div>
+              <div class="prob-track"><div class="prob-fill red-fill" id="fraudFill"></div></div>
+            </div>
+          </div>
+
+          <!-- Detail grid -->
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px;">Transaction Details</div>
+            <div class="detail-grid">
+              <div class="detail-item"><span class="dl">Amount</span><span class="dv" id="dAmount">—</span></div>
+              <div class="detail-item"><span class="dl">Risk Level</span><span class="dv" id="dRisk">—</span></div>
+              <div class="detail-item"><span class="dl">Confidence</span><span class="dv" id="dConf">—</span></div>
+              <div class="detail-item"><span class="dl">Timestamp</span><span class="dv" id="dTime">—</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────── PAGE: PERFORMANCE ───────────────── -->
+  <div id="page-performance" class="page">
+    <div class="perf-kpi-row" id="perfKpiRow">
+      <div class="loading-placeholder">Loading metrics…</div>
+    </div>
+
+    <div class="perf-grid">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">Confusion Matrix</div>
+          <span class="card-sub">Test Set</span>
+        </div>
+        <div id="cmWrap" class="cm-wrap"><div class="loading-placeholder">Loading…</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">Cross-Validation</div>
+          <span class="card-sub">5-Fold Stratified K-Fold</span>
+        </div>
+        <div id="cvWrap" class="cv-wrap"><div class="loading-placeholder">Loading…</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">Model Configuration</div>
+          <span class="card-sub">XGBClassifier</span>
+        </div>
+        <div id="modelCfgWrap" class="model-cfg"><div class="loading-placeholder">Loading…</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────────────── PAGE: INSIGHTS ──────────────────── -->
+  <div id="page-insights" class="page">
+    <div class="insights-kpi-row" id="insightsKpiRow">
+      <div class="loading-placeholder">Loading dataset info…</div>
+    </div>
+
+    <div class="insights-charts">
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">Class Distribution</div>
+          <span class="card-sub">Dataset balance</span>
+        </div>
+        <div class="chart-wrap-sm"><canvas id="classDistChart"></canvas></div>
+      </div>
+
+      <div class="card chart-wide">
+        <div class="card-hdr">
+          <div class="card-title">Feature Importance</div>
+          <span class="card-sub">Top 15 by XGBoost score</span>
+        </div>
+        <div class="chart-wrap"><canvas id="featImpChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner-box">
+    <div class="spinner-ring"></div>
+    <p id="loadingMsg">Analyzing…</p>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-box" id="toastBox"></div>
+
+<!-- Setup banner (shown when model not ready) -->
+<div class="setup-banner" id="setupBanner" style="display:none;">
+  <div class="setup-content">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <div>
+      <strong>Model not trained yet.</strong>
+      Run <code>python start.py</code> in your terminal, then refresh this page.
+    </div>
+    <button class="btn btn-ghost btn-xs" onclick="document.getElementById('setupBanner').style.display='none'">✕</button>
+  </div>
+</div>
+
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
